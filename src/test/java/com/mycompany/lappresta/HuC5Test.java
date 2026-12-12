@@ -94,4 +94,44 @@ void deberiaBloquearPor7DiasYMostrarFechaDisponibleTrasSegundoAtraso() {
             "La fecha de desbloqueo debe ser la última devolución tardía (10/12/2026) + 7 días"
     );
 }
+
+// TEST (ROJO): HU-C5-CP5
+@Test
+void deberiaMantenerPrestamosYDevolucionesNormalesEnOtrosUsuarios() {
+    // Arrange: usuario SIN devoluciones tardías
+    Usuario usuarioNormal = new Usuario("1700000009", "Ana Pérez", "Estudiante", "0990000009");
+
+    Prestamo p1 = new Prestamo("PR-010", "EQ-10", "1700000009",
+            "01/12/2026", "02/12/2026", "02/12/2026"); // devuelto a tiempo
+    Prestamo p2 = new Prestamo("PR-011", "EQ-11", "1700000009",
+            "05/12/2026", "06/12/2026", "06/12/2026"); // devuelto a tiempo
+
+    List<Prestamo> historial = List.of(p1, p2);
+    GestionPrestamos gestionPrestamos = new GestionPrestamos();
+
+    // Act: verificar que puede solicitar préstamo en cualquier fecha
+    LocalDate fechaConsulta = LocalDate.of(2026, 12, 12);
+    boolean permitido = gestionPrestamos.puedeSolicitarPrestamo(usuarioNormal, historial, fechaConsulta);
+
+    // Assert: no debe estar bloqueado; el flujo normal no se ve afectado
+    assertTrue(
+            permitido,
+            "Un usuario sin devoluciones tardías no debe verse afectado por el bloqueo de otros usuarios"
+    );
+
+    // Verificación adicional: el bloqueo de OTRO usuario no lo afecta
+    Usuario usuarioBloqueado = new Usuario("1700000001", "Carlos Condor", "Estudiante", "0991234567");
+    Prestamo t1 = new Prestamo("PR-001", "EQ-01", "1700000001",
+            "01/12/2026", "02/12/2026", "03/12/2026");
+    Prestamo t2 = new Prestamo("PR-002", "EQ-02", "1700000001",
+            "05/12/2026", "06/12/2026", "10/12/2026");
+
+    boolean bloqueado = gestionPrestamos.puedeSolicitarPrestamo(
+            usuarioBloqueado, List.of(t1, t2), fechaConsulta);
+
+    assertFalse(bloqueado,
+            "El usuario con 2 tardanzas sigue bloqueado; esto no debe alterar a otros usuarios");
+    assertTrue(permitido,
+            "El usuario normal debe seguir habilitado aunque otro esté bloqueado");
+}
 }

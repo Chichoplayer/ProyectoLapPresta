@@ -43,5 +43,4 @@ public class HuC4Test {
         );
     }
     }
-
-  
+    

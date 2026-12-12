@@ -42,5 +42,19 @@ public class HuC4Test {
                 "Un préstamo con fecha límite igual a hoy no debe marcarse como vencido"
         );
     }
+    //  TEST (ROJO): HU-C4-CP5
+   
+    void indicarQueNoHayPrestamosVencidosCuandoLaListaEstaVacia() {
+        // Arrange: lista sin préstamos
+        List<Prestamo> listaVacia = new ArrayList<>();
+        GestionPrestamos gestionPrestamos = new GestionPrestamos();
+
+        // Act: obtener el mensaje de reporte de vencidos
+        String mensaje = gestionPrestamos.obtenerMensajePrestamosVencidos(listaVacia);
+
+        // Assert: debe devolver exactamente el texto pedido en la HU-C4
+        assertEquals("No hay préstamos vencidos", mensaje);
     }
+}
+    
     

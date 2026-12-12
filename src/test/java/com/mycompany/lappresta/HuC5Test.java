@@ -40,4 +40,27 @@ public class HuC5Test {
         );
         fail("Completar la fecha esperada exacta (+7 días desde la devolución tardía más reciente) según tu clase");
     }
+    // PARTE (ROJO): HU-C5-CP3
+    
+    @Test
+    void deberiaPermitirPrestamoAlCumplirseLos7DiasDeBloqueo() {
+        // Arrange (Preparar): usuario con 2 devoluciones tardías, la última el 10/12/2026
+        // Al cumplirse 7 días (17/12/2026) ya puede volver a pedir
+        Usuario usuario = new Usuario("1700000001", "Carlos Condor", "Estudiante", "0991234567");
+        Prestamo p1 = new Prestamo("PR-001", "EQ-01", "1700000001", "01/12/2026", "02/12/2026", "03/12/2026");
+        Prestamo p2 = new Prestamo("PR-002", "EQ-02", "1700000001", "05/12/2026", "06/12/2026", "10/12/2026");
+        List<Prestamo> historial = List.of(p1, p2);
+        LocalDate fechaDesbloqueo = LocalDate.of(2026, 12, 17);
+
+        GestionPrestamos gestionPrestamos = new GestionPrestamos();
+
+        // Act (Actuar): verificar si puede pedir equipo el día 7 (17/12/2026)
+        boolean permitido = gestionPrestamos.puedeSolicitarPrestamo(usuario, historial, fechaDesbloqueo);
+
+        // Assert (Verificar): cumplidos los 7 días, el bloqueo ya no aplica
+        assertTrue(
+                permitido,
+                "El usuario debe poder volver a pedir un equipo al cumplirse los 7 días desde su última devolución tardía"
+        );
+    }
 }

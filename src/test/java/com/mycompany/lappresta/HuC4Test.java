@@ -55,6 +55,70 @@ public class HuC4Test {
         // Assert: debe devolver exactamente el texto pedido en la HU-C4
         assertEquals("No hay préstamos vencidos", mensaje);
     }
+    
+    // TEST (ROJO): HU-C4-CP1
+@Test
+void deberiaDetectarPrestamoVencidoYCalcularDiasDeAtraso() {
+    // Arrange: préstamo no devuelto cuya fecha límite ya pasó
+    // Fecha límite = hace 5 días (respecto a hoy)
+    LocalDate hoy = LocalDate.now();
+    LocalDate fechaLimite = hoy.minusDays(5);
+    DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    Prestamo prestamoVencido = new Prestamo(
+            "PR-001", "EQ-01", "1700000001",
+            "01/12/2026",
+            fechaLimite.format(fmt),   // fecha límite ya pasó
+            ""                         // no devuelto
+    );
+
+    GestionPrestamos gestionPrestamos = new GestionPrestamos();
+
+    // Act: consultar vencidos y calcular días de atraso
+    List<Prestamo> vencidos = gestionPrestamos.obtenerPrestamosVencidos(List.of(prestamoVencido));
+    int diasAtraso = gestionPrestamos.calcularDiasAtraso(prestamoVencido);
+
+    // Assert: debe aparecer como vencido y los días de atraso deben ser 5
+    assertTrue(
+            vencidos.contains(prestamoVencido),
+            "Un préstamo no devuelto cuya fecha límite ya pasó debe marcarse como vencido"
+    );
+    assertEquals(
+            5, diasAtraso,
+            "Los días de atraso deben calcularse como la diferencia entre hoy y la fecha límite"
+    );
+}
+
+// TEST (ROJO): HU-C4-CP4
+@Test
+void deberiaOrdenarPrestamosVencidosDeMayorAMenorAtraso() {
+    // Arrange: tres préstamos vencidos con distintos días de atraso
+    LocalDate hoy = LocalDate.now();
+    DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    Prestamo con3Dias  = new Prestamo("PR-01", "EQ-01", "1700000001",
+            "01/12/2026", hoy.minusDays(3).format(fmt), "");
+    Prestamo con10Dias = new Prestamo("PR-02", "EQ-02", "1700000002",
+            "01/12/2026", hoy.minusDays(10).format(fmt), "");
+    Prestamo con1Dia   = new Prestamo("PR-03", "EQ-03", "1700000003",
+            "01/12/2026", hoy.minusDays(1).format(fmt), "");
+
+    List<Prestamo> lista = List.of(con3Dias, con10Dias, con1Dia);
+    GestionPrestamos gestionPrestamos = new GestionPrestamos();
+
+    // Act: obtener vencidos ordenados
+    List<Prestamo> vencidos = gestionPrestamos.obtenerPrestamosVencidos(lista);
+
+    // Assert: el orden debe ser 10 días, 3 días, 1 día (mayor a menor atraso)
+    assertEquals(3, vencidos.size(), "Deben listarse los 3 préstamos vencidos");
+    assertEquals("PR-02", vencidos.get(0).getIdPrestamo(),
+            "El más atrasado (10 días) debe ir primero");
+    assertEquals("PR-01", vencidos.get(1).getIdPrestamo(),
+            "El de 3 días debe ir segundo");
+    assertEquals("PR-03", vencidos.get(2).getIdPrestamo(),
+            "El de 1 día debe ir al final");
+}
+
 }
     
     

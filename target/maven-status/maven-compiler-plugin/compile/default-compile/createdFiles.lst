@@ -5,7 +5,6 @@ com\mycompany\lappresta\UsuarioCSV.class
 com\mycompany\lappresta\GestionPrestamosFrame$3.class
 com\mycompany\lappresta\GestionInventario.class
 com\mycompany\lappresta\GestionPrestamos.class
-com\mycompany\lappresta\RegistrarEquipo$3.class
 com\mycompany\lappresta\RegistrarUsuario$4.class
 com\mycompany\lappresta\GestionInventario$1.class
 com\mycompany\lappresta\GestionPrestamosFrame$4.class
@@ -19,9 +18,7 @@ com\mycompany\lappresta\GestionPrestamosFrame$1.class
 com\mycompany\lappresta\PrestamoCSV.class
 com\mycompany\lappresta\Aplicacion$3.class
 com\mycompany\lappresta\Equipo.class
-com\mycompany\lappresta\RegistrarEquipo$1.class
 com\mycompany\lappresta\GestionPrestamosFrame$2.class
-com\mycompany\lappresta\RegistrarEquipo$4.class
 com\mycompany\lappresta\RegistrarUsuario$3.class
 com\mycompany\lappresta\GestionInventario$2.class
 com\mycompany\lappresta\RegistrarUsuario$5.class
@@ -29,4 +26,3 @@ com\mycompany\lappresta\EquipoCSV.class
 com\mycompany\lappresta\Aplicacion$1.class
 com\mycompany\lappresta\Prestamo.class
 com\mycompany\lappresta\Usuario.class
-com\mycompany\lappresta\RegistrarEquipo$2.class

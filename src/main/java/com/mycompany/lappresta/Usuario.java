@@ -7,6 +7,8 @@ public class Usuario {
     private String tipo;       // "Estudiante" o "Docente"
     private String telefono;
 
+     public Usuario() {
+    }
     public Usuario(String cedula, String nombre, String tipo, String telefono) {
         this.cedula = cedula;
         this.nombre = nombre;

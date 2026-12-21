@@ -40,4 +40,30 @@ public class Prestamo {
 
     public String getFechaDevolucion() { return fechaDevolucion; }
     public void setFechaDevolucion(String fechaDevolucion) { this.fechaDevolucion = safe(fechaDevolucion); }
+
+        public boolean esDevolucionTardia() {
+        if (fechaDevolucion == null || fechaDevolucion.isBlank()) return false;
+        try {
+            java.time.format.DateTimeFormatter fmt =
+                    java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            java.time.LocalDate limite = java.time.LocalDate.parse(fechaLimite, fmt);
+            java.time.LocalDate real   = java.time.LocalDate.parse(fechaDevolucion, fmt);
+            return real.isAfter(limite);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public java.time.LocalDate getFechaDevolucionComoLocalDate() {
+        if (fechaDevolucion == null || fechaDevolucion.isBlank()) return null;
+        try {
+            java.time.format.DateTimeFormatter fmt =
+                    java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            return java.time.LocalDate.parse(fechaDevolucion, fmt);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
 }
+

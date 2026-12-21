@@ -6,12 +6,24 @@ public class Equipo {
     private String tipo;
     private String descripcion;
     private String estado;
+    private String nombre;
+    
+    private boolean disponible;
 
     public Equipo(String codigo, String tipo, String descripcion, String estado) {
         this.codigo = codigo;
         this.tipo = tipo;
         this.descripcion = descripcion;
         this.estado = estado;
+    }
+    
+    public Equipo() {
+    }
+    
+      public Equipo(String codigo, String nombre, boolean disponible) {
+        this.codigo = codigo;
+        this.nombre = nombre;
+        this.disponible = disponible;
     }
 
     public String getCodigo() { return codigo; }

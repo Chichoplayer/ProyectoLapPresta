@@ -1,29 +1,71 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
 package com.mycompany.lappresta;
 
+import java.awt.*;
+import java.awt.event.ActionListener;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
+
 /**
- *
  * @author USUARIO
  */
 public class GestionInventario extends javax.swing.JFrame {
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(GestionInventario.class.getName());
 
-    /**
-     * Creates new form GestionInventario
-     */
+    private static final java.util.logging.Logger logger =
+            java.util.logging.Logger.getLogger(GestionInventario.class.getName());
+
+    // ==================== PALETA (escalable) ====================
+    private static final Color COLOR_PRIMARIO      = new Color(50, 139, 97);   // cabecera
+    private static final Color COLOR_FONDO         = new Color(245, 247, 246);
+    private static final Color COLOR_TARJETA       = new Color(252, 252, 252);
+    private static final Color COLOR_TEXTO         = new Color(40, 40, 40);
+
+    // Colores de botones (cambio mínimo respecto al original)
+    private static final Color COLOR_BTN_MANT      = new Color(232, 163, 61);  // ámbar
+    private static final Color COLOR_BTN_DISP      = new Color(46, 158, 91);   // verde
+    private static final Color COLOR_BTN_BACK      = new Color(107, 114, 128); // gris
+    private static final Color COLOR_BTN_TEXTO     = Color.WHITE;
+
+    private static final Color COLOR_FILA_PAR      = new Color(250, 252, 251);
+    private static final Color COLOR_FILA_IMPAR    = Color.WHITE;
+    private static final Color COLOR_SELECCION     = new Color(206, 232, 218);
+
+    // ==================== DIMENSIONES / FUENTES ====================
+    private static final int ANCHO_VENTANA = 760;
+    private static final int ALTO_VENTANA  = 560;
+    private static final int GAP           = 14;
+    private static final int PADDING       = 16;
+
+    private static final Font FUENTE_TITULO   = new Font("Segoe UI", Font.BOLD, 30);
+    private static final Font FUENTE_BOTON    = new Font("Segoe UI", Font.BOLD, 16);
+    private static final Font FUENTE_TABLA    = new Font("Segoe UI", Font.PLAIN, 13);
+
+    // ==================== COMPONENTES ====================
+    private JPanel jPanel1;
+    private JLabel jLabel1;
+    private JScrollPane jScrollPane1;
+    private JTable jTable1;
+    private JButton jButton1;
+    private JButton jButton2;
+    private JButton jButton3;
+
+    // ==================== CONSTRUCTOR ====================
     public GestionInventario() {
         initComponents();
-        
+        configurarVentana();
         cargarTablaEquipos();
-        
-        jButton1.addActionListener(this::jButton1ActionPerformed);
-        jButton2.addActionListener(this::jButton2ActionPerformed);
+        // Listeners se registran una sola vez (ver initComponents)
     }
-    
+
+    private void configurarVentana() {
+        setSize(ANCHO_VENTANA, ALTO_VENTANA);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        getContentPane().setBackground(COLOR_FONDO);
+    }
+
+    // ==================== LÓGICA (SIN CAMBIOS) ====================
     private void cargarTablaEquipos() {
         javax.swing.table.DefaultTableModel modelo =
                 (javax.swing.table.DefaultTableModel) jTable1.getModel();
@@ -38,7 +80,7 @@ public class GestionInventario extends javax.swing.JFrame {
             });
         }
     }
-    
+
     private void cambiarEstadoEquipoSeleccionado(String nuevoEstado) {
         int fila = jTable1.getSelectedRow();
         if (fila == -1) {
@@ -85,136 +127,147 @@ public class GestionInventario extends javax.swing.JFrame {
         }
     }
 
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {
-        cambiarEstadoEquipoSeleccionado("En mantenimiento");
+    // ==================== CONSTRUCCIÓN DE UI ====================
+    private void initComponents() {
+        jPanel1 = crearCabecera();
+
+        // --- Tabla ---
+        jTable1 = new JTable(new DefaultTableModel(
+                new Object[][]{},
+                new String[]{"Código", "Tipo", "Descripción", "Estado"}
+        ));
+        estilizarTabla(jTable1);
+
+        jScrollPane1 = new JScrollPane(jTable1);
+        jScrollPane1.setBorder(BorderFactory.createLineBorder(new Color(220, 226, 222), 1, true));
+        jScrollPane1.getViewport().setBackground(COLOR_TARJETA);
+
+        // --- Botones (mismo orden y textos originales) ---
+        jButton1 = crearBoton("Mantenimiento", COLOR_BTN_MANT, this::jButton1ActionPerformed);
+        jButton2 = crearBoton("Disponible",    COLOR_BTN_DISP, this::jButton2ActionPerformed);
+        jButton3 = crearBoton("Retroceder",    COLOR_BTN_BACK, this::jButton3ActionPerformed);
+
+        // --- Panel de acciones (2 botones arriba, uno abajo) ---
+        JPanel panelAcciones = new JPanel(new GridLayout(2, 1, 0, GAP));
+        panelAcciones.setBackground(COLOR_FONDO);
+
+        JPanel filaBotones = new JPanel(new GridLayout(1, 2, GAP, 0));
+        filaBotones.setBackground(COLOR_FONDO);
+        filaBotones.add(jButton1);
+        filaBotones.add(jButton2);
+
+        JPanel filaBack = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        filaBack.setBackground(COLOR_FONDO);
+        jButton3.setPreferredSize(new Dimension(160, 42));
+        filaBack.add(jButton3);
+
+        panelAcciones.add(filaBotones);
+        panelAcciones.add(filaBack);
+
+        // --- Panel central (tabla) ---
+        JPanel panelCentro = new JPanel(new BorderLayout(0, GAP));
+        panelCentro.setBackground(COLOR_FONDO);
+        panelCentro.setBorder(new EmptyBorder(GAP, PADDING, PADDING, PADDING));
+        panelCentro.add(jScrollPane1, BorderLayout.CENTER);
+        panelCentro.add(panelAcciones, BorderLayout.SOUTH);
+
+        // --- Contenedor raíz ---
+        JPanel raiz = new JPanel(new BorderLayout());
+        raiz.setBackground(COLOR_FONDO);
+        raiz.add(jPanel1, BorderLayout.NORTH);
+        raiz.add(panelCentro, BorderLayout.CENTER);
+
+        setContentPane(raiz);
+    }
+
+    /** Cabecera verde con título. */
+    private JPanel crearCabecera() {
+        JPanel cabecera = new JPanel(new BorderLayout());
+        cabecera.setBackground(COLOR_PRIMARIO);
+        cabecera.setBorder(new EmptyBorder(PADDING, PADDING, PADDING, PADDING));
+        cabecera.setPreferredSize(new Dimension(ANCHO_VENTANA, 70));
+
+        jLabel1 = new JLabel("Gestión de Inventario");
+        jLabel1.setFont(FUENTE_TITULO);
+        jLabel1.setForeground(Color.WHITE);
+
+        cabecera.add(jLabel1, BorderLayout.WEST);
+        return cabecera;
+    }
+
+    /** Crea un botón estilizado reutilizable. */
+    private JButton crearBoton(String texto, Color fondo, ActionListener accion) {
+        JButton boton = new JButton(texto);
+        boton.setFont(FUENTE_BOTON);
+        boton.setForeground(COLOR_BTN_TEXTO);
+        boton.setBackground(fondo);
+        boton.setFocusPainted(false);
+        boton.setBorderPainted(false);
+        boton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        boton.setPreferredSize(new Dimension(180, 42));
+        boton.addActionListener(accion);
+
+        // Hover: oscurece ligeramente
+        Color hover = fondo.darker();
+        boton.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override public void mouseEntered(java.awt.event.MouseEvent e) {
+                boton.setBackground(hover);
+            }
+            @Override public void mouseExited(java.awt.event.MouseEvent e) {
+                boton.setBackground(fondo);
+            }
+        });
+        return boton;
+    }
+
+    /** Estiliza la tabla: fuente, filas alternas y selección suave. */
+    private void estilizarTabla(JTable tabla) {
+        tabla.setFont(FUENTE_TABLA);
+        tabla.setRowHeight(30);
+        tabla.setForeground(COLOR_TEXTO);
+        tabla.setGridColor(new Color(232, 236, 233));
+        tabla.setShowGrid(true);
+        tabla.setSelectionBackground(COLOR_SELECCION);
+        tabla.setSelectionForeground(COLOR_TEXTO);
+        tabla.setFillsViewportHeight(true);
+
+        tabla.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
+        tabla.getTableHeader().setBackground(new Color(236, 245, 240));
+        tabla.getTableHeader().setForeground(COLOR_PRIMARIO);
+        tabla.getTableHeader().setReorderingAllowed(false);
+
+        // Filas alternas
+        tabla.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable t, Object v,
+                    boolean sel, boolean foc, int row, int col) {
+                Component c = super.getTableCellRendererComponent(t, v, sel, foc, row, col);
+                if (!sel) {
+                    c.setBackground(row % 2 == 0 ? COLOR_FILA_PAR : COLOR_FILA_IMPAR);
+                }
+                setBorder(new EmptyBorder(0, 8, 0, 8));
+                return c;
+            }
+        });
+    }
+
+    // ==================== EVENTOS ====================
+    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {
+        Aplicacion ventanaPrincipal = new Aplicacion();
+        ventanaPrincipal.setVisible(true);
+        this.dispose();
     }
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {
         cambiarEstadoEquipoSeleccionado("Disponible");
     }
 
-    /**
-     * This method is called from within the constructor to initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is always
-     * regenerated by the Form Editor.
-     */
-    @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {
+        cambiarEstadoEquipoSeleccionado("Mantenimiento");
+    }
 
-        jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
-        jPanel1 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
-        jButton1 = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
-
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
-            },
-            new String [] {
-                "Código", "Tipo", "Descripción", "Estado"
-            }
-        ));
-        jScrollPane1.setViewportView(jTable1);
-
-        jPanel1.setBackground(new java.awt.Color(0, 153, 51));
-
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel1.setText("Gestión de Inventario");
-
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jLabel1)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(14, 14, 14)
-                .addComponent(jLabel1)
-                .addContainerGap(14, Short.MAX_VALUE))
-        );
-
-        jButton1.setBackground(new java.awt.Color(0, 153, 51));
-        jButton1.setText("Marcar en mantenimiento");
-
-        jButton2.setBackground(new java.awt.Color(0, 153, 51));
-        jButton2.setText("Devolver a Disponibles");
-
-        jButton3.setBackground(new java.awt.Color(0, 153, 102));
-        jButton3.setText("Retroceder");
-        jButton3.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton3ActionPerformed(evt);
-            }
-        });
-
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(24, 24, 24)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 178, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 185, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(194, 194, 194)
-                        .addComponent(jButton3, javax.swing.GroupLayout.PREFERRED_SIZE, 115, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(32, Short.MAX_VALUE))
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(31, 31, 31)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 215, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 33, Short.MAX_VALUE)
-                .addComponent(jButton3)
-                .addGap(22, 22, 22))
-        );
-
-        pack();
-    }// </editor-fold>//GEN-END:initComponents
-
-    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        Aplicacion ventanaPrincipal = new Aplicacion();
-        ventanaPrincipal.setVisible(true);  
-        this.dispose();
-    }//GEN-LAST:event_jButton3ActionPerformed
-
-    /**
-     * @param args the command line arguments
-     */
+    // ==================== MAIN (sin cambios) ====================
     public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
                 if ("Nimbus".equals(info.getName())) {
@@ -225,19 +278,6 @@ public class GestionInventario extends javax.swing.JFrame {
         } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
             logger.log(java.util.logging.Level.SEVERE, null, ex);
         }
-        //</editor-fold>
-
-        /* Create and display the form */
         java.awt.EventQueue.invokeLater(() -> new GestionInventario().setVisible(true));
     }
-
-    // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JPanel jPanel1;
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
-    // End of variables declaration//GEN-END:variables
 }

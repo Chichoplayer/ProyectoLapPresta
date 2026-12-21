@@ -1,8 +1,11 @@
 package com.mycompany.lappresta;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.awt.event.ActionListener;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -15,7 +18,36 @@ public class GestionPrestamosFrame extends javax.swing.JFrame {
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final Logger logger = Logger.getLogger(GestionPrestamosFrame.class.getName());
 
-    // Componentes
+    // ==================== PALETA (escalable) ====================
+    private static final Color COLOR_PRIMARIO      = new Color(50, 139, 97);
+    private static final Color COLOR_FONDO         = new Color(245, 247, 246);
+    private static final Color COLOR_TARJETA       = new Color(252, 252, 252);
+    private static final Color COLOR_TEXTO         = new Color(40, 40, 40);
+    private static final Color COLOR_ETIQUETA      = new Color(90, 90, 90);
+
+    private static final Color COLOR_BTN_PRESTAMO  = new Color(50, 139, 97);   // verde
+    private static final Color COLOR_BTN_DEVOL     = new Color(232, 163, 61);  // ámbar
+    private static final Color COLOR_BTN_BACK      = new Color(107, 114, 128); // gris
+    private static final Color COLOR_BTN_TEXTO     = Color.WHITE;
+
+    private static final Color COLOR_FILA_PAR      = new Color(250, 252, 251);
+    private static final Color COLOR_FILA_IMPAR    = Color.WHITE;
+    private static final Color COLOR_SELECCION     = new Color(206, 232, 218);
+    private static final Color COLOR_BORDE         = new Color(220, 226, 222);
+
+    // ==================== DIMENSIONES / FUENTES ====================
+    private static final int ANCHO_VENTANA = 960;
+    private static final int ALTO_VENTANA  = 620;
+    private static final int GAP           = 10;
+    private static final int PADDING       = 14;
+
+    private static final Font FUENTE_TITULO   = new Font("Segoe UI", Font.BOLD, 24);
+    private static final Font FUENTE_ETIQUETA = new Font("Segoe UI", Font.BOLD, 12);
+    private static final Font FUENTE_CAMPO    = new Font("Segoe UI", Font.PLAIN, 13);
+    private static final Font FUENTE_BOTON    = new Font("Segoe UI", Font.BOLD, 13);
+    private static final Font FUENTE_TABLA    = new Font("Segoe UI", Font.PLAIN, 13);
+
+    // ==================== COMPONENTES ====================
     private JComboBox<String> CmbUsuario;
     private JComboBox<String> CmbEquipo;
     private JTextField txtFechaPrestamo;
@@ -26,6 +58,7 @@ public class GestionPrestamosFrame extends javax.swing.JFrame {
     private JButton BtnRegistrarDevolucion;
     private JButton Retroceder;
 
+    // ==================== CONSTRUCTOR ====================
     public GestionPrestamosFrame() {
         initComponents();
         configurarEventos();
@@ -36,50 +69,29 @@ public class GestionPrestamosFrame extends javax.swing.JFrame {
         calcularFechaLimiteVista();
     }
 
+    // ==================== CONSTRUCCIÓN DE UI ====================
     private void initComponents() {
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         setTitle("Gestión de Préstamos");
-        setMinimumSize(new Dimension(900, 600));
-        setPreferredSize(new Dimension(1100, 700));
+        setSize(ANCHO_VENTANA, ALTO_VENTANA);
+        setMinimumSize(new Dimension(820, 540));
+        setLocationRelativeTo(null);
+        getContentPane().setBackground(COLOR_FONDO);
 
         // ---- Cabecera ----
-        JPanel jPanel2 = new JPanel(new BorderLayout());
-        jPanel2.setBackground(new Color(0, 204, 51));
-        jPanel2.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        JPanel cabecera = new JPanel(new BorderLayout());
+        cabecera.setBackground(COLOR_PRIMARIO);
+        cabecera.setBorder(new EmptyBorder(PADDING, PADDING, PADDING, PADDING));
+        cabecera.setPreferredSize(new Dimension(ANCHO_VENTANA, 64));
 
-        JLabel jLabel1 = new JLabel("Registrar Préstamo", SwingConstants.CENTER);
-        jLabel1.setFont(new Font("Segoe UI", Font.BOLD, 24));
-        jLabel1.setForeground(Color.WHITE);
-        jPanel2.add(jLabel1, BorderLayout.CENTER);
+        JLabel titulo = new JLabel("Registrar Préstamo", SwingConstants.CENTER);
+        titulo.setFont(FUENTE_TITULO);
+        titulo.setForeground(Color.WHITE);
+        cabecera.add(titulo, BorderLayout.CENTER);
 
         // ---- Formulario (izquierda) ----
-        JPanel formPanel = new JPanel(new GridBagLayout());
-        formPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(6, 6, 6, 6);
-        gbc.anchor = GridBagConstraints.WEST;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.weightx = 1.0;
-
-        JLabel jLabel2 = new JLabel("Usuario Registrado");
-        JLabel jLabel3 = new JLabel("Equipo disponible");
-        JLabel jLabel4 = new JLabel("Fecha de Préstamo");
-        JLabel jLabel5 = new JLabel("Fecha Límite");
-
-        CmbUsuario = new JComboBox<>();
-        CmbEquipo = new JComboBox<>();
-        txtFechaPrestamo = new JTextField();
-        txtFechaLimite = new JTextField();
-
-        int y = 0;
-        gbc.gridx = 0; gbc.gridy = y; gbc.gridwidth = 1; formPanel.add(jLabel2, gbc);
-        gbc.gridy = ++y; formPanel.add(CmbUsuario, gbc);
-        gbc.gridy = ++y; formPanel.add(jLabel3, gbc);
-        gbc.gridy = ++y; formPanel.add(CmbEquipo, gbc);
-        gbc.gridy = ++y; formPanel.add(jLabel4, gbc);
-        gbc.gridy = ++y; formPanel.add(txtFechaPrestamo, gbc);
-        gbc.gridy = ++y; formPanel.add(jLabel5, gbc);
-        gbc.gridy = ++y; formPanel.add(txtFechaLimite, gbc);
+        JPanel formPanel = crearPanelFormulario();
+        formPanel.setPreferredSize(new Dimension(330, 0));
 
         // ---- Tabla (derecha) ----
         modeloTabla = new DefaultTableModel(
@@ -90,55 +102,175 @@ public class GestionPrestamosFrame extends javax.swing.JFrame {
             public boolean isCellEditable(int row, int column) { return false; }
         };
         tblPrestamos = new JTable(modeloTabla);
-        tblPrestamos.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        tblPrestamos.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
-        tblPrestamos.setFillsViewportHeight(true);
-        tblPrestamos.getColumnModel().getColumn(0).setPreferredWidth(90);
-        tblPrestamos.getColumnModel().getColumn(1).setPreferredWidth(120);
-        tblPrestamos.getColumnModel().getColumn(2).setPreferredWidth(90);
-        tblPrestamos.getColumnModel().getColumn(3).setPreferredWidth(100);
-        tblPrestamos.getColumnModel().getColumn(4).setPreferredWidth(180);
+        estilizarTabla(tblPrestamos);
 
-        JScrollPane jScrollPane1 = new JScrollPane(tblPrestamos);
+        JScrollPane scrollTabla = new JScrollPane(tblPrestamos);
+        scrollTabla.setBorder(BorderFactory.createLineBorder(COLOR_BORDE, 1, true));
+        scrollTabla.getViewport().setBackground(COLOR_TARJETA);
 
         // ---- Panel central: formulario + tabla ----
-        JPanel centro = new JPanel(new GridBagLayout());
-        GridBagConstraints c2 = new GridBagConstraints();
-        c2.insets = new Insets(6, 6, 6, 6);
-        c2.fill = GridBagConstraints.BOTH;
-        c2.gridx = 0; c2.gridy = 0;
-        c2.weightx = 0.0; c2.weighty = 1.0;
-        centro.add(formPanel, c2);
-
-        c2.gridx = 1; c2.weightx = 1.0;
-        centro.add(jScrollPane1, c2);
+        JPanel centro = new JPanel(new BorderLayout(GAP, 0));
+        centro.setBackground(COLOR_FONDO);
+        centro.setBorder(new EmptyBorder(GAP, PADDING, GAP, PADDING));
+        centro.add(formPanel, BorderLayout.WEST);
+        centro.add(scrollTabla, BorderLayout.CENTER);
 
         // ---- Botonera inferior ----
-        JPanel botones = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));
-        BtnRegistrarPrestamo = new JButton("Generar Préstamo");
-        BtnRegistrarDevolucion = new JButton("Registrar Devolución");
-        Retroceder = new JButton("Retroceder");
+        JPanel botones = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, GAP));
+        botones.setBackground(COLOR_FONDO);
 
-        BtnRegistrarPrestamo.setFont(new Font("Dialog", Font.BOLD, 12));
-        BtnRegistrarDevolucion.setFont(new Font("Dialog", Font.BOLD, 12));
-        Retroceder.setFont(new Font("Dialog", Font.BOLD, 12));
+        BtnRegistrarPrestamo  = crearBoton("Generar Préstamo",     COLOR_BTN_PRESTAMO, this::registrarPrestamo);
+        BtnRegistrarDevolucion = crearBoton("Registrar Devolución", COLOR_BTN_DEVOL,    this::registrarDevolucion);
+        Retroceder            = crearBoton("Retroceder",           COLOR_BTN_BACK,      this::retroceder);
 
         botones.add(Retroceder);
         botones.add(BtnRegistrarPrestamo);
         botones.add(BtnRegistrarDevolucion);
 
         // ---- Layout raíz ----
-        JPanel raiz = new JPanel(new BorderLayout(10, 10));
-        raiz.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        raiz.add(jPanel2, BorderLayout.NORTH);
+        JPanel raiz = new JPanel(new BorderLayout());
+        raiz.setBackground(COLOR_FONDO);
+        raiz.add(cabecera, BorderLayout.NORTH);
         raiz.add(centro, BorderLayout.CENTER);
         raiz.add(botones, BorderLayout.SOUTH);
 
         setContentPane(raiz);
-        pack();
-        setLocationRelativeTo(null);
     }
 
+    /** Construye el panel de formulario con campos estilizados. */
+    private JPanel crearPanelFormulario() {
+        JPanel form = new JPanel(new GridBagLayout());
+        form.setBackground(COLOR_TARJETA);
+        form.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(COLOR_BORDE, 1, true),
+                new EmptyBorder(PADDING, PADDING, PADDING, PADDING)));
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(6, 4, 6, 4);
+        gbc.anchor = GridBagConstraints.WEST;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1.0;
+        gbc.gridwidth = 1;
+
+        CmbUsuario      = new JComboBox<>();
+        CmbEquipo       = new JComboBox<>();
+        txtFechaPrestamo = new JTextField();
+        txtFechaLimite   = new JTextField();
+
+        estilizarCampo(txtFechaPrestamo);
+        estilizarCampo(txtFechaLimite);
+        estilizarCombo(CmbUsuario);
+        estilizarCombo(CmbEquipo);
+
+        int y = 0;
+        agregarCampo(form, gbc, "Usuario Registrado",  CmbUsuario,       y++);
+        agregarCampo(form, gbc, "Equipo disponible",   CmbEquipo,        y++);
+        agregarCampo(form, gbc, "Fecha de Préstamo",   txtFechaPrestamo, y++);
+        agregarCampo(form, gbc, "Fecha Límite",        txtFechaLimite,   y++);
+
+        // Espaciador para empujar todo arriba
+        gbc.gridy = y;
+        gbc.weighty = 1.0;
+        form.add(Box.createVerticalGlue(), gbc);
+
+        return form;
+    }
+
+    private void agregarCampo(JPanel form, GridBagConstraints gbc,
+                              String etiqueta, JComponent campo, int fila) {
+        JLabel lbl = new JLabel(etiqueta);
+        lbl.setFont(FUENTE_ETIQUETA);
+        lbl.setForeground(COLOR_ETIQUETA);
+
+        gbc.gridy = fila * 2;
+        gbc.weighty = 0;
+        form.add(lbl, gbc);
+
+        gbc.gridy = fila * 2 + 1;
+        form.add(campo, gbc);
+    }
+
+    private void estilizarCampo(JTextField campo) {
+        campo.setFont(FUENTE_CAMPO);
+        campo.setForeground(COLOR_TEXTO);
+        campo.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(COLOR_BORDE, 1, true),
+                new EmptyBorder(6, 8, 6, 8)));
+        campo.setBackground(Color.WHITE);
+    }
+
+    private void estilizarCombo(JComboBox<String> combo) {
+        combo.setFont(FUENTE_CAMPO);
+        combo.setForeground(COLOR_TEXTO);
+        combo.setBackground(Color.WHITE);
+        combo.setBorder(BorderFactory.createLineBorder(COLOR_BORDE, 1, true));
+    }
+
+    /** Crea un botón estilizado reutilizable con hover. */
+    private JButton crearBoton(String texto, Color fondo, ActionListener accion) {
+        JButton boton = new JButton(texto);
+        boton.setFont(FUENTE_BOTON);
+        boton.setForeground(COLOR_BTN_TEXTO);
+        boton.setBackground(fondo);
+        boton.setFocusPainted(false);
+        boton.setBorderPainted(false);
+        boton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        boton.setPreferredSize(new Dimension(170, 40));
+        boton.addActionListener(accion);
+
+        Color hover = fondo.darker();
+        boton.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override public void mouseEntered(java.awt.event.MouseEvent e) {
+                boton.setBackground(hover);
+            }
+            @Override public void mouseExited(java.awt.event.MouseEvent e) {
+                boton.setBackground(fondo);
+            }
+        });
+        return boton;
+    }
+
+    /** Estiliza la tabla: fuente, filas alternas y selección suave. */
+    private void estilizarTabla(JTable tabla) {
+        tabla.setFont(FUENTE_TABLA);
+        tabla.setRowHeight(30);
+        tabla.setForeground(COLOR_TEXTO);
+        tabla.setGridColor(new Color(232, 236, 233));
+        tabla.setShowGrid(true);
+        tabla.setSelectionBackground(COLOR_SELECCION);
+        tabla.setSelectionForeground(COLOR_TEXTO);
+        tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tabla.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+        tabla.setFillsViewportHeight(true);
+
+        tabla.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
+        tabla.getTableHeader().setBackground(new Color(236, 245, 240));
+        tabla.getTableHeader().setForeground(COLOR_PRIMARIO);
+        tabla.getTableHeader().setReorderingAllowed(false);
+
+        // Anchos preferidos (mismos del original)
+        tabla.getColumnModel().getColumn(0).setPreferredWidth(90);
+        tabla.getColumnModel().getColumn(1).setPreferredWidth(120);
+        tabla.getColumnModel().getColumn(2).setPreferredWidth(90);
+        tabla.getColumnModel().getColumn(3).setPreferredWidth(100);
+        tabla.getColumnModel().getColumn(4).setPreferredWidth(180);
+
+        // Filas alternas
+        tabla.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable t, Object v,
+                    boolean sel, boolean foc, int row, int col) {
+                Component c = super.getTableCellRendererComponent(t, v, sel, foc, row, col);
+                if (!sel) {
+                    c.setBackground(row % 2 == 0 ? COLOR_FILA_PAR : COLOR_FILA_IMPAR);
+                }
+                setBorder(new EmptyBorder(0, 8, 0, 8));
+                return c;
+            }
+        });
+    }
+
+    // ==================== EVENTOS ====================
     private void configurarEventos() {
         CmbUsuario.addActionListener(e -> calcularFechaLimiteVista());
         txtFechaPrestamo.addFocusListener(new java.awt.event.FocusAdapter() {
@@ -148,12 +280,10 @@ public class GestionPrestamosFrame extends javax.swing.JFrame {
             }
         });
 
-        BtnRegistrarPrestamo.addActionListener(this::registrarPrestamo);
-        BtnRegistrarDevolucion.addActionListener(this::registrarDevolucion);
-        Retroceder.addActionListener(this::retroceder);
+        // Los listeners de los botones ya se registran en crearBoton(...)
     }
 
-    // ---------- Lógica de negocio ----------
+    // ==================== LÓGICA DE NEGOCIO (SIN CAMBIOS) ====================
 
     private void cargarCombos() {
         CmbUsuario.removeAllItems();

@@ -97,9 +97,10 @@ public class ServicioPrestamos {
     public EstadoBloqueo evaluarBloqueo(Usuario usuario, List<Prestamo> historial, LocalDate fechaConsulta) {
         Objects.requireNonNull(fechaConsulta, "fechaConsulta no puede ser nula");
         List<LocalDate> tardias = obtenerFechasDevolucionesTardias(usuario, historial);
-        if (tardias.size() < LIMITE_DEVOLUCIONES_TARDIAS) {
+        if (!tieneSuficientesDevolucionesTardias(tardias)) {
             return new EstadoBloqueo(false, null, "Sin bloqueo");
         }
+        
         LocalDate ultimaTardia = tardias.get(tardias.size() - 1);
         LocalDate fechaDesbloqueo = ultimaTardia.plusDays(DIAS_BLOQUEO);
         boolean bloqueado = fechaConsulta.isBefore(fechaDesbloqueo);
@@ -119,7 +120,7 @@ public class ServicioPrestamos {
 
     public LocalDate calcularFechaFinBloqueo(Usuario usuario, List<Prestamo> historial) {
         List<LocalDate> tardias = obtenerFechasDevolucionesTardias(usuario, historial);
-        if (tardias.size() < LIMITE_DEVOLUCIONES_TARDIAS) {
+       if (!tieneSuficientesDevolucionesTardias(tardias)) {
             return null;
         }
         return tardias.get(tardias.size() - 1).plusDays(DIAS_BLOQUEO);
@@ -134,5 +135,9 @@ public class ServicioPrestamos {
         } catch (DateTimeParseException ex) {
             return null;
         }
+    }
+    private boolean tieneSuficientesDevolucionesTardias(List<LocalDate> tardias) {
+        int totalTardias = tardias == null ? 0 : tardias.size();
+        return totalTardias >= LIMITE_DEVOLUCIONES_TARDIAS;
     }
 }

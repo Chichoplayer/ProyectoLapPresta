@@ -510,10 +510,6 @@ public class GestionPrestamosFrame extends javax.swing.JFrame {
                     "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
-public void refrescarTablaPublica() {
-    actualizarTablaPrestamos();
-}
-
 
     public static void main(String args[]) {
         try {

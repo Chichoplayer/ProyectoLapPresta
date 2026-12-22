@@ -79,7 +79,11 @@ public class ServicioPrestamos {
         List<LocalDate> fechasTardias = new ArrayList<>();
 
         for (Prestamo p : historial) {
-            if (p == null || !cedula.equals(p.getCedulaUsuario().trim())) {
+            if (p == null) {
+                continue;
+            }
+            String cedulaPrestamo = p.getCedulaUsuario() == null ? "" : p.getCedulaUsuario().trim();
+            if (!cedula.equals(cedulaPrestamo)) {
                 continue;
             }
             LocalDate limite = parsearFecha(p.getFechaLimite());

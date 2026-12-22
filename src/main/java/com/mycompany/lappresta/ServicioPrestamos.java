@@ -101,7 +101,7 @@ public class ServicioPrestamos {
             return new EstadoBloqueo(false, null, "Sin bloqueo");
         }
         
-        LocalDate ultimaTardia = tardias.get(tardias.size() - 1);
+        LocalDate ultimaTardia = obtenerUltimaFechaTardia(tardias);
         LocalDate fechaDesbloqueo = ultimaTardia.plusDays(DIAS_BLOQUEO);
         boolean bloqueado = fechaConsulta.isBefore(fechaDesbloqueo);
         String motivo = bloqueado
@@ -123,7 +123,7 @@ public class ServicioPrestamos {
        if (!tieneSuficientesDevolucionesTardias(tardias)) {
             return null;
         }
-        return tardias.get(tardias.size() - 1).plusDays(DIAS_BLOQUEO);
+        return obtenerUltimaFechaTardia(tardias).plusDays(DIAS_BLOQUEO);
     }
 
     private LocalDate parsearFecha(String texto) {
@@ -139,5 +139,10 @@ public class ServicioPrestamos {
     private boolean tieneSuficientesDevolucionesTardias(List<LocalDate> tardias) {
         int totalTardias = tardias == null ? 0 : tardias.size();
         return totalTardias >= LIMITE_DEVOLUCIONES_TARDIAS;
+    }
+    private LocalDate obtenerUltimaFechaTardia(List<LocalDate> tardias) {
+        return tardias.stream()
+                .max(LocalDate::compareTo)
+                .orElse(null);
     }
 }

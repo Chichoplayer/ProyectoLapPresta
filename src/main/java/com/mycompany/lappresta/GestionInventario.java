@@ -16,15 +16,14 @@ public class GestionInventario extends javax.swing.JFrame {
             java.util.logging.Logger.getLogger(GestionInventario.class.getName());
 
     // ==================== PALETA (escalable) ====================
-    private static final Color COLOR_PRIMARIO      = new Color(50, 139, 97);   // cabecera
+    private static final Color COLOR_PRIMARIO      = new Color(50, 139, 97);
     private static final Color COLOR_FONDO         = new Color(245, 247, 246);
     private static final Color COLOR_TARJETA       = new Color(252, 252, 252);
     private static final Color COLOR_TEXTO         = new Color(40, 40, 40);
 
-    // Colores de botones (cambio mínimo respecto al original)
-    private static final Color COLOR_BTN_MANT      = new Color(232, 163, 61);  // ámbar
-    private static final Color COLOR_BTN_DISP      = new Color(46, 158, 91);   // verde
-    private static final Color COLOR_BTN_BACK      = new Color(107, 114, 128); // gris
+    private static final Color COLOR_BTN_MANT      = new Color(232, 163, 61);
+    private static final Color COLOR_BTN_DISP      = new Color(46, 158, 91);
+    private static final Color COLOR_BTN_BACK      = new Color(107, 114, 128);
     private static final Color COLOR_BTN_TEXTO     = Color.WHITE;
 
     private static final Color COLOR_FILA_PAR      = new Color(250, 252, 251);
@@ -55,7 +54,6 @@ public class GestionInventario extends javax.swing.JFrame {
         initComponents();
         configurarVentana();
         cargarTablaEquipos();
-        // Listeners se registran una sola vez (ver initComponents)
     }
 
     private void configurarVentana() {
@@ -65,7 +63,13 @@ public class GestionInventario extends javax.swing.JFrame {
         getContentPane().setBackground(COLOR_FONDO);
     }
 
-    // ==================== LÓGICA (SIN CAMBIOS) ====================
+    // ==================== MÉTODO PÚBLICO PARA REFRESCO EXTERNO ====================
+    /** Refresca la tabla de equipos. Lo usa GestionLab al registrar préstamos. */
+    public void refrescarTablaPublica() {
+        cargarTablaEquipos();
+    }
+
+    // ==================== LÓGICA ====================
     private void cargarTablaEquipos() {
         javax.swing.table.DefaultTableModel modelo =
                 (javax.swing.table.DefaultTableModel) jTable1.getModel();
@@ -142,12 +146,12 @@ public class GestionInventario extends javax.swing.JFrame {
         jScrollPane1.setBorder(BorderFactory.createLineBorder(new Color(220, 226, 222), 1, true));
         jScrollPane1.getViewport().setBackground(COLOR_TARJETA);
 
-        // --- Botones (mismo orden y textos originales) ---
+        // --- Botones ---
         jButton1 = crearBoton("Mantenimiento", COLOR_BTN_MANT, this::jButton1ActionPerformed);
         jButton2 = crearBoton("Disponible",    COLOR_BTN_DISP, this::jButton2ActionPerformed);
         jButton3 = crearBoton("Retroceder",    COLOR_BTN_BACK, this::jButton3ActionPerformed);
 
-        // --- Panel de acciones (2 botones arriba, uno abajo) ---
+        // --- Panel de acciones ---
         JPanel panelAcciones = new JPanel(new GridLayout(2, 1, 0, GAP));
         panelAcciones.setBackground(COLOR_FONDO);
 
@@ -164,7 +168,7 @@ public class GestionInventario extends javax.swing.JFrame {
         panelAcciones.add(filaBotones);
         panelAcciones.add(filaBack);
 
-        // --- Panel central (tabla) ---
+        // --- Panel central ---
         JPanel panelCentro = new JPanel(new BorderLayout(0, GAP));
         panelCentro.setBackground(COLOR_FONDO);
         panelCentro.setBorder(new EmptyBorder(GAP, PADDING, PADDING, PADDING));
@@ -180,7 +184,6 @@ public class GestionInventario extends javax.swing.JFrame {
         setContentPane(raiz);
     }
 
-    /** Cabecera verde con título. */
     private JPanel crearCabecera() {
         JPanel cabecera = new JPanel(new BorderLayout());
         cabecera.setBackground(COLOR_PRIMARIO);
@@ -195,7 +198,6 @@ public class GestionInventario extends javax.swing.JFrame {
         return cabecera;
     }
 
-    /** Crea un botón estilizado reutilizable. */
     private JButton crearBoton(String texto, Color fondo, ActionListener accion) {
         JButton boton = new JButton(texto);
         boton.setFont(FUENTE_BOTON);
@@ -207,7 +209,6 @@ public class GestionInventario extends javax.swing.JFrame {
         boton.setPreferredSize(new Dimension(180, 42));
         boton.addActionListener(accion);
 
-        // Hover: oscurece ligeramente
         Color hover = fondo.darker();
         boton.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override public void mouseEntered(java.awt.event.MouseEvent e) {
@@ -220,7 +221,6 @@ public class GestionInventario extends javax.swing.JFrame {
         return boton;
     }
 
-    /** Estiliza la tabla: fuente, filas alternas y selección suave. */
     private void estilizarTabla(JTable tabla) {
         tabla.setFont(FUENTE_TABLA);
         tabla.setRowHeight(30);
@@ -236,7 +236,6 @@ public class GestionInventario extends javax.swing.JFrame {
         tabla.getTableHeader().setForeground(COLOR_PRIMARIO);
         tabla.getTableHeader().setReorderingAllowed(false);
 
-        // Filas alternas
         tabla.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable t, Object v,
@@ -266,7 +265,7 @@ public class GestionInventario extends javax.swing.JFrame {
         cambiarEstadoEquipoSeleccionado("Mantenimiento");
     }
 
-    // ==================== MAIN (sin cambios) ====================
+    // ==================== MAIN ====================
     public static void main(String args[]) {
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {

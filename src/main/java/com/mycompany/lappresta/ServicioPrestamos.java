@@ -22,18 +22,16 @@ public class ServicioPrestamos {
      * y su fecha límite es estrictamente anterior a la fecha de referencia ("hoy").
      */
     public boolean estaVencido(Prestamo prestamo, LocalDate fechaReferencia) {
-        if (prestamo == null || fechaReferencia == null) {
-            return false;
-        }
-        String dev = prestamo.getFechaDevolucion() == null ? "" : prestamo.getFechaDevolucion().trim();
-        if (!dev.isEmpty()) {
+        if (prestamo == null || fechaReferencia == null || fueDevuelto(prestamo)) {
             return false;
         }
         LocalDate fechaLimite = parsearFecha(prestamo.getFechaLimite());
-        if (fechaLimite == null) {
-            return false;
-        }
-        return fechaLimite.isBefore(fechaReferencia);
+        return fechaLimite != null && fechaLimite.isBefore(fechaReferencia);
+    }
+
+    private boolean fueDevuelto(Prestamo prestamo) {
+        String fechaDevolucion = prestamo.getFechaDevolucion();
+        return fechaDevolucion != null && !fechaDevolucion.trim().isEmpty();
     }
 
     public int calcularDiasAtraso(Prestamo prestamo, LocalDate fechaReferencia) {

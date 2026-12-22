@@ -95,17 +95,17 @@ public class Aplicacion extends javax.swing.JFrame {
                 "TOTAL DE EQUIPOS", LblTotalEquipos,
                 "REGISTRAR EQUIPO", this::BtnRegistrarEquipoActionPerformed));
 
-        // --- Tarjeta 2: Equipos disponibles ---
+                // --- Tarjeta 2: Equipos disponibles (CON BOTÓN) ---
         LblEquiposDisponibles = crearCampoValor();
         contenedorTarjetas.add(crearTarjeta(
                 "EQUIPOS DISPONIBLES", LblEquiposDisponibles,
                 "HACER PRESTAMO", this::BtnRealizarPrestamoActionPerformed));
 
-        // --- Tarjeta 3: Préstamos activos ---
+        // --- Tarjeta 3: Préstamos activos (SIN BOTÓN) ---
         LblPrestamosAct = crearCampoValor();
         contenedorTarjetas.add(crearTarjeta(
                 "PRESTAMOS ACTIVOS", LblPrestamosAct,
-                "GESTIÓN DE INVENTARIO", this::jButton1ActionPerformed));
+                null, null));
 
         // --- Tarjeta 4: Usuarios ---
         LblNumUsuarios = crearCampoValor();
@@ -146,7 +146,10 @@ public class Aplicacion extends javax.swing.JFrame {
         return cabecera;
     }
 
-    /** Crea una tarjeta reutilizable con etiqueta, valor y botón. */
+    /**
+     * Crea una tarjeta reutilizable con etiqueta, valor y botón opcional.
+     * Si textoBoton == null (o vacío), la tarjeta se muestra SIN botón.
+     */
     private JPanel crearTarjeta(String titulo, JTextField campoValor,
                                 String textoBoton, java.awt.event.ActionListener accion) {
         TarjetaPanel tarjeta = new TarjetaPanel();
@@ -158,27 +161,31 @@ public class Aplicacion extends javax.swing.JFrame {
         etiqueta.setFont(FUENTE_ETIQUETA);
         etiqueta.setForeground(COLOR_TITULO);
 
-        JButton boton = new JButton(textoBoton);
-        boton.setFont(FUENTE_BOTON);
-        boton.setForeground(COLOR_PRIMARIO);
-        boton.setBackground(new Color(236, 245, 240));
-        boton.setFocusPainted(false);
-        boton.setBorderPainted(false);
-        boton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        boton.setPreferredSize(new Dimension(100, 38));
-        boton.addActionListener(accion);
-        boton.addMouseListener(new MouseAdapter() {
-            @Override public void mouseEntered(MouseEvent e) {
-                boton.setBackground(new Color(215, 235, 225));
-            }
-            @Override public void mouseExited(MouseEvent e) {
-                boton.setBackground(new Color(236, 245, 240));
-            }
-        });
-
         tarjeta.add(etiqueta, BorderLayout.NORTH);
         tarjeta.add(campoValor, BorderLayout.CENTER);
-        tarjeta.add(boton, BorderLayout.SOUTH);
+
+        // Solo agregar botón si se especificó texto
+        if (textoBoton != null && !textoBoton.trim().isEmpty()) {
+            JButton boton = new JButton(textoBoton);
+            boton.setFont(FUENTE_BOTON);
+            boton.setForeground(COLOR_PRIMARIO);
+            boton.setBackground(new Color(236, 245, 240));
+            boton.setFocusPainted(false);
+            boton.setBorderPainted(false);
+            boton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            boton.setPreferredSize(new Dimension(100, 38));
+            boton.addActionListener(accion);
+            boton.addMouseListener(new MouseAdapter() {
+                @Override public void mouseEntered(MouseEvent e) {
+                    boton.setBackground(new Color(215, 235, 225));
+                }
+                @Override public void mouseExited(MouseEvent e) {
+                    boton.setBackground(new Color(236, 245, 240));
+                }
+            });
+            tarjeta.add(boton, BorderLayout.SOUTH);
+        }
+
         return tarjeta;
     }
 

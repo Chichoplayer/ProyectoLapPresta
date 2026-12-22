@@ -58,8 +58,22 @@ public class GestionPrestamosFrame extends javax.swing.JFrame {
     private JButton BtnRegistrarDevolucion;
     private JButton Retroceder;
 
-    // ==================== CONSTRUCTOR ====================
+    // ==================== PRESELECCIÓN ====================
+    /** Código de equipo a preseleccionar en el combo (puede ser null). */
+    private final String codigoEquipoPreseleccionado;
+
+    // ==================== CONSTRUCTORES ====================
+    /** Constructor sin argumentos (flujo normal desde Aplicacion). */
     public GestionPrestamosFrame() {
+        this(null);
+    }
+
+    /**
+     * Constructor con código de equipo a preseleccionar.
+     * @param codigoEquipo Código del equipo (ej. "LAP-1") o null.
+     */
+    public GestionPrestamosFrame(String codigoEquipo) {
+        this.codigoEquipoPreseleccionado = codigoEquipo;
         initComponents();
         configurarEventos();
         txtFechaLimite.setEditable(false);
@@ -279,11 +293,9 @@ public class GestionPrestamosFrame extends javax.swing.JFrame {
                 calcularFechaLimiteVista();
             }
         });
-
-        // Los listeners de los botones ya se registran en crearBoton(...)
     }
 
-    // ==================== LÓGICA DE NEGOCIO (SIN CAMBIOS) ====================
+    // ==================== LÓGICA DE NEGOCIO ====================
 
     private void cargarCombos() {
         CmbUsuario.removeAllItems();
@@ -292,10 +304,21 @@ public class GestionPrestamosFrame extends javax.swing.JFrame {
         }
 
         CmbEquipo.removeAllItems();
+        int indicePreseleccion = -1;
+        int idx = 0;
         for (Equipo eq : EquipoCSV.listarEquipos()) {
             if ("Disponible".equalsIgnoreCase(eq.getEstado())) {
                 CmbEquipo.addItem(eq.getCodigo() + " - " + eq.getTipo() + " (" + eq.getDescripcion() + ")");
+                if (codigoEquipoPreseleccionado != null
+                        && eq.getCodigo().equalsIgnoreCase(codigoEquipoPreseleccionado.trim())) {
+                    indicePreseleccion = idx;
+                }
+                idx++;
             }
+        }
+
+        if (indicePreseleccion >= 0) {
+            CmbEquipo.setSelectedIndex(indicePreseleccion);
         }
     }
 

@@ -3,6 +3,7 @@ package com.mycompany.lappresta;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -10,139 +11,147 @@ import java.util.Objects;
 
 public class ServicioPrestamos {
 
-    public static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     public static final String MENSAJE_SIN_VENCIDOS = "No hay préstamos vencidos";
-    public static final int DIAS_BLOQUEO = 7;
-    public static final int LIMITE_DEVOLUCIONES_TARDIAS = 2;
 
-    public record EstadoBloqueo(boolean bloqueado, LocalDate fechaDesbloqueo, String motivo) {}
+    private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final int MINIMO_DEVOLUCIONES_TARDIAS_BLOQUEO = 2;
+    private static final int DIAS_BLOQUEO = 7;
 
-    /**
-     * HU-C4-CP2 (Verde): un préstamo está vencido solo si NO está devuelto
-     * y su fecha límite es estrictamente anterior a la fecha de referencia ("hoy").
-     */
-    public boolean estaVencido(Prestamo prestamo, LocalDate fechaReferencia) {
-        if (prestamo == null || fechaReferencia == null || fueDevuelto(prestamo)) {
+    public record EstadoBloqueo(boolean bloqueado, String motivo, LocalDate fechaDesbloqueo) { }
+
+    // ==================== HU-C4: PRÉSTAMOS VENCIDOS ====================
+
+    public boolean estaVencido(Prestamo prestamo, LocalDate fechaConsulta) {
+        if (prestamo == null || fechaConsulta == null) {
+            return false;
+        }
+        if (estaDevuelto(prestamo)) {
             return false;
         }
         LocalDate fechaLimite = parsearFecha(prestamo.getFechaLimite());
-        return fechaLimite != null && fechaLimite.isBefore(fechaReferencia);
+        return fechaLimite != null && fechaLimite.isBefore(fechaConsulta);
     }
 
-    private boolean fueDevuelto(Prestamo prestamo) {
-        String fechaDevolucion = prestamo.getFechaDevolucion();
-        return fechaDevolucion != null && !fechaDevolucion.trim().isEmpty();
-    }
-
-    public int calcularDiasAtraso(Prestamo prestamo, LocalDate fechaReferencia) {
-        if (!estaVencido(prestamo, fechaReferencia)) {
-            return 0;
+    public long calcularDiasAtraso(Prestamo prestamo, LocalDate fechaConsulta) {
+        if (!estaVencido(prestamo, fechaConsulta)) {
+            return 0L;
         }
         LocalDate fechaLimite = parsearFecha(prestamo.getFechaLimite());
-        return (int) java.time.temporal.ChronoUnit.DAYS.between(fechaLimite, fechaReferencia);
+        long diasAtraso = ChronoUnit.DAYS.between(fechaLimite, fechaConsulta);
+        return Math.max(0L, diasAtraso);
     }
 
-    public List<Prestamo> obtenerPrestamosVencidos(List<Prestamo> prestamos, LocalDate fechaReferencia) {
-        if (prestamos == null || prestamos.isEmpty()) {
+    public List<Prestamo> obtenerPrestamosVencidos(List<Prestamo> prestamos, LocalDate fechaConsulta) {
+        if (prestamos == null || prestamos.isEmpty() || fechaConsulta == null) {
             return List.of();
         }
         List<Prestamo> vencidos = new ArrayList<>();
-        for (Prestamo p : prestamos) {
-            if (estaVencido(p, fechaReferencia)) {
-                vencidos.add(p);
+        for (Prestamo prestamo : prestamos) {
+            if (estaVencido(prestamo, fechaConsulta)) {
+                vencidos.add(prestamo);
             }
         }
-        vencidos.sort(Comparator.comparingInt(
-                (Prestamo p) -> calcularDiasAtraso(p, fechaReferencia)
-        ).reversed());
-        return vencidos;
+        return ordenarPorMayorAtraso(vencidos, fechaConsulta);
     }
 
-    /**
-     * HU-C4-CP5 (Verde): devuelve el mensaje exacto cuando no hay préstamos vencidos.
-     */
-    public String obtenerMensajePrestamosVencidos(List<Prestamo> prestamos, LocalDate fechaReferencia) {
-        List<Prestamo> vencidos = obtenerPrestamosVencidos(prestamos, fechaReferencia);
+    public String obtenerMensajePrestamosVencidos(List<Prestamo> prestamos, LocalDate fechaConsulta) {
+        List<Prestamo> vencidos = obtenerPrestamosVencidos(prestamos, fechaConsulta);
         if (vencidos.isEmpty()) {
             return MENSAJE_SIN_VENCIDOS;
         }
         return "Préstamos vencidos: " + vencidos.size();
     }
 
-    public List<LocalDate> obtenerFechasDevolucionesTardias(Usuario usuario, List<Prestamo> historial) {
-        if (usuario == null || historial == null) {
-            return List.of();
-        }
-        String cedula = usuario.getCedula() == null ? "" : usuario.getCedula().trim();
-        List<LocalDate> fechasTardias = new ArrayList<>();
+    private List<Prestamo> ordenarPorMayorAtraso(List<Prestamo> vencidos, LocalDate fechaConsulta) {
+        List<Prestamo> ordenados = new ArrayList<>(vencidos);
+        ordenados.sort(Comparator.comparingLong(
+                (Prestamo p) -> calcularDiasAtraso(p, fechaConsulta)).reversed());
+        return ordenados;
+    }
 
-        for (Prestamo p : historial) {
-            if (p == null) {
-                continue;
-            }
-            String cedulaPrestamo = p.getCedulaUsuario() == null ? "" : p.getCedulaUsuario().trim();
-            if (!cedula.equals(cedulaPrestamo)) {
-                continue;
-            }
-            LocalDate limite = parsearFecha(p.getFechaLimite());
-            LocalDate devolucion = parsearFecha(p.getFechaDevolucion());
-            if (limite != null && devolucion != null && devolucion.isAfter(limite)) {
-                fechasTardias.add(devolucion);
-            }
+    private boolean estaDevuelto(Prestamo prestamo) {
+        String devolucion = prestamo.getFechaDevolucion();
+        return devolucion != null && !devolucion.isBlank();
+    }
+
+    // ==================== HU-C5: BLOQUEO POR ATRASOS ====================
+
+    public LocalDate calcularFechaFinBloqueo(Usuario usuario, List<Prestamo> historial) {
+        List<LocalDate> fechasTardias = obtenerFechasDevolucionesTardias(usuario, historial);
+        if (fechasTardias.size() < MINIMO_DEVOLUCIONES_TARDIAS_BLOQUEO) {
+            return null;
         }
-        fechasTardias.sort(LocalDate::compareTo);
-        return fechasTardias;
+        LocalDate ultimaDevolucionTardia = fechasTardias.get(fechasTardias.size() - 1);
+        return calcularFechaHabilitacion(ultimaDevolucionTardia);
     }
 
     public EstadoBloqueo evaluarBloqueo(Usuario usuario, List<Prestamo> historial, LocalDate fechaConsulta) {
-        Objects.requireNonNull(fechaConsulta, "fechaConsulta no puede ser nula");
-        List<LocalDate> tardias = obtenerFechasDevolucionesTardias(usuario, historial);
-        if (!tieneSuficientesDevolucionesTardias(tardias)) {
-            return new EstadoBloqueo(false, null, "Sin bloqueo");
+        LocalDate fechaReferencia = fechaConsulta != null ? fechaConsulta : LocalDate.now();
+        if (usuario == null) {
+            return new EstadoBloqueo(false, "Sin usuario seleccionado", null);
         }
-        
-        LocalDate ultimaTardia = obtenerUltimaFechaTardia(tardias);
-        LocalDate fechaDesbloqueo = ultimaTardia.plusDays(DIAS_BLOQUEO);
-        boolean bloqueado = fechaConsulta.isBefore(fechaDesbloqueo);
-        String motivo = bloqueado
-                ? "Bloqueado por atrasos hasta " + fechaDesbloqueo.format(FORMATO_FECHA)
-                : "Bloqueo cumplido";
-        return new EstadoBloqueo(bloqueado, fechaDesbloqueo, motivo);
+
+        List<LocalDate> fechasTardias = obtenerFechasDevolucionesTardias(usuario, historial);
+        if (fechasTardias.size() < MINIMO_DEVOLUCIONES_TARDIAS_BLOQUEO) {
+            return new EstadoBloqueo(false, "Sin bloqueo por devoluciones tardías", null);
+        }
+
+        LocalDate fechaDesbloqueo = calcularFechaHabilitacion(fechasTardias.get(fechasTardias.size() - 1));
+        if (fechaReferencia.isBefore(fechaDesbloqueo)) {
+            String motivo = "Bloqueado por " + fechasTardias.size()
+                    + " devoluciones tardías hasta " + fechaDesbloqueo.format(FORMATO_FECHA);
+            return new EstadoBloqueo(true, motivo, fechaDesbloqueo);
+        }
+
+        return new EstadoBloqueo(false, "Bloqueo cumplido", fechaDesbloqueo);
     }
 
-    /**
-     * HU-C5-CP3 (Verde): habilita el préstamo a partir de la fecha de desbloqueo
-     * (es decir, cuando fechaConsulta >= fechaDesbloqueo).
-     */
     public boolean puedeSolicitarPrestamo(Usuario usuario, List<Prestamo> historial, LocalDate fechaConsulta) {
         return !evaluarBloqueo(usuario, historial, fechaConsulta).bloqueado();
     }
 
-    public LocalDate calcularFechaFinBloqueo(Usuario usuario, List<Prestamo> historial) {
-        List<LocalDate> tardias = obtenerFechasDevolucionesTardias(usuario, historial);
-       if (!tieneSuficientesDevolucionesTardias(tardias)) {
-            return null;
-        }
-        return obtenerUltimaFechaTardia(tardias).plusDays(DIAS_BLOQUEO);
+    private LocalDate calcularFechaHabilitacion(LocalDate ultimaDevolucionTardia) {
+        return ultimaDevolucionTardia.plusDays(DIAS_BLOQUEO);
     }
 
-    private LocalDate parsearFecha(String texto) {
-        if (texto == null || texto.trim().isEmpty()) {
+    private List<LocalDate> obtenerFechasDevolucionesTardias(Usuario usuario, List<Prestamo> historial) {
+        if (usuario == null || historial == null || historial.isEmpty()) {
+            return List.of();
+        }
+        String cedulaObjetivo = usuario.getCedula() == null ? "" : usuario.getCedula().trim();
+        if (cedulaObjetivo.isEmpty()) {
+            return List.of();
+        }
+
+        List<LocalDate> fechas = new ArrayList<>();
+        for (Prestamo prestamo : historial) {
+            if (prestamo == null) {
+                continue;
+            }
+            String cedulaPrestamo = prestamo.getCedulaUsuario() == null
+                    ? "" : prestamo.getCedulaUsuario().trim();
+            if (!cedulaObjetivo.equalsIgnoreCase(cedulaPrestamo)) {
+                continue;
+            }
+            if (prestamo.esDevolucionTardia()) {
+                LocalDate fechaDevolucion = prestamo.getFechaDevolucionComoLocalDate();
+                if (fechaDevolucion != null) {
+                    fechas.add(fechaDevolucion);
+                }
+            }
+        }
+        fechas.sort(LocalDate::compareTo);
+        return fechas;
+    }
+
+    private LocalDate parsearFecha(String textoFecha) {
+        if (textoFecha == null || textoFecha.isBlank()) {
             return null;
         }
         try {
-            return LocalDate.parse(texto.trim(), FORMATO_FECHA);
+            return LocalDate.parse(textoFecha.trim(), FORMATO_FECHA);
         } catch (DateTimeParseException ex) {
             return null;
         }
-    }
-    private boolean tieneSuficientesDevolucionesTardias(List<LocalDate> tardias) {
-        int totalTardias = tardias == null ? 0 : tardias.size();
-        return totalTardias >= LIMITE_DEVOLUCIONES_TARDIAS;
-    }
-    private LocalDate obtenerUltimaFechaTardia(List<LocalDate> tardias) {
-        return tardias.stream()
-                .max(LocalDate::compareTo)
-                .orElse(null);
     }
 }
